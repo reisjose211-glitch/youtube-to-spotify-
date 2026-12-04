@@ -28,6 +28,13 @@
     background: var(--card); color: var(--text); font-size: 16px;
   }
   input:focus { outline: 2px solid var(--green); border-color: transparent; }
+  .field { position: relative; flex: 1; min-width: 0; display: flex; }
+  .field input { padding-right: 44px; }
+  button.clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; padding: 0; border-radius: 50%;
+    background: #444; color: var(--text); font-size: 14px; font-weight: 700; line-height: 28px;
+  }
   button, a.btn {
     display: block; width: 100%; padding: 15px; border: 0; border-radius: 999px;
     background: var(--green); color: #000; font-size: 17px; font-weight: 700;
@@ -52,7 +59,10 @@
   <p class="sub">Paste a link, then save the MP3 to your Spotify folder.</p>
 
   <div class="row">
-    <input id="url" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off" autocapitalize="off">
+    <div class="field">
+      <input id="url" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off" autocapitalize="off">
+      <button id="clear" class="clear" type="button" aria-label="Clear" hidden>✕</button>
+    </div>
     <button id="paste" class="small" type="button">Paste</button>
   </div>
   <button id="go" type="button">Convert</button>
@@ -86,8 +96,13 @@ function reset() {
   $('direct').hidden = true;
 }
 
+const clearBtn = $('clear');
+const syncClear = () => { clearBtn.hidden = !url.value; };
+url.addEventListener('input', syncClear);
+clearBtn.onclick = () => { url.value = ''; syncClear(); url.focus(); };
+
 $('paste').onclick = async () => {
-  try { url.value = (await navigator.clipboard.readText()).trim(); }
+  try { url.value = (await navigator.clipboard.readText()).trim(); syncClear(); }
   catch { url.focus(); }
 };
 

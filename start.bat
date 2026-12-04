@@ -2,7 +2,11 @@
 rem Double-click this file to start the YouTube to MP3 app on Windows.
 cd /d "%~dp0"
 
-where py >nul 2>nul && (set PY=py -3) || (set PY=python)
+if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (
+    set PY="%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
+) else (
+    where py >nul 2>nul && (set PY=py -3) || (set PY=python)
+)
 %PY% --version >nul 2>nul
 if errorlevel 1 (
     echo Python is not installed.
